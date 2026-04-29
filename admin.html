@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Shift 管理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Family Shift Admin</p>
+      <h1>シフト管理</h1>
+    </div>
+    <nav class="header-actions" aria-label="ページ移動">
+      <a class="ghost-button link-button" href="viewer.html">家族用ページ</a>
+      <button class="ghost-button" id="exportCsvButton" type="button">CSV出力</button>
+      <button class="danger-button" id="clearAllButton" type="button">全削除</button>
+    </nav>
+  </header>
+
+  <main class="app-shell">
+    <section class="dashboard" aria-label="管理ダッシュボード">
+      <article class="summary-card next-card">
+        <span class="summary-label">次のシフト</span>
+        <strong id="nextShiftTitle">未登録</strong>
+        <span id="nextShiftCountdown">予定を登録すると表示されます</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">今月の給料予想</span>
+        <strong id="monthlyPay">￥0</strong>
+        <span id="monthlyShiftCount">0件のシフト</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">今月の勤務時間</span>
+        <strong id="monthlyHours">0.0時間</strong>
+        <span id="monthlyAverage">平均 0.0時間 / 回</span>
+      </article>
+    </section>
+
+    <section class="layout-grid">
+      <section class="panel form-panel">
+        <div class="section-heading">
+          <h2 id="formTitle">シフト登録</h2>
+          <button class="text-button hidden" id="cancelEditButton" type="button">編集をキャンセル</button>
+        </div>
+
+        <form id="shiftForm" novalidate>
+          <input type="hidden" id="shiftId">
+          <div class="form-grid">
+            <label>
+              日付
+              <input id="dateInput" type="date" required>
+            </label>
+            <label>
+              勤務先名
+              <input id="workplaceInput" type="text" maxlength="40" placeholder="例：駅前カフェ" required>
+            </label>
+            <label>
+              開始時間
+              <input id="startInput" type="time" required>
+            </label>
+            <label>
+              終了時間
+              <input id="endInput" type="time" required>
+            </label>
+            <label>
+              時給
+              <input id="wageInput" type="number" min="1" max="100000" step="1" placeholder="1200" required>
+            </label>
+            <label class="wide-field">
+              家族向けメモ
+              <textarea id="memoInput" rows="3" maxlength="200" placeholder="帰宅予定、夕飯の要不要など"></textarea>
+            </label>
+          </div>
+          <p class="form-error" id="formError" role="alert"></p>
+          <button class="primary-button" id="submitButton" type="submit">登録する</button>
+        </form>
+      </section>
+
+      <section class="panel json-panel">
+        <div class="section-heading">
+          <h2>共有データ</h2>
+          <button class="primary-button compact-button" id="exportJsonButton" type="button">JSON出力</button>
+        </div>
+        <p class="muted-text">GitHub Pagesで家族に共有する場合は、出力したJSONを <code>data/shifts.json</code> として更新します。</p>
+        <label>
+          JSON取り込み
+          <textarea id="jsonImportInput" rows="8" placeholder='{"version":1,"updatedAt":"...","shifts":[]}'></textarea>
+        </label>
+        <div class="inline-actions">
+          <button class="ghost-button" id="importJsonButton" type="button">取り込む</button>
+          <button class="ghost-button" id="copyJsonButton" type="button">現在のJSONを表示</button>
+        </div>
+        <p class="form-error" id="jsonMessage" role="status"></p>
+      </section>
+    </section>
+
+    <section class="layout-grid lower-grid">
+      <section class="panel calendar-panel">
+        <div class="calendar-header">
+          <button class="icon-button" id="prevMonthButton" type="button" aria-label="前の月">‹</button>
+          <h2 id="calendarTitle">----</h2>
+          <button class="icon-button" id="nextMonthButton" type="button" aria-label="次の月">›</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="day-detail" id="dayDetail"></div>
+      </section>
+
+      <section class="panel list-panel">
+        <div class="section-heading list-heading">
+          <div>
+            <h2>シフト一覧</h2>
+            <p id="resultCount">0件</p>
+          </div>
+          <div class="filters">
+            <select id="periodFilter" aria-label="期間で絞り込み">
+              <option value="all">すべて</option>
+              <option value="thisMonth">今月</option>
+              <option value="nextMonth">来月</option>
+              <option value="past">過去</option>
+            </select>
+            <select id="workplaceFilter" aria-label="勤務先で絞り込み">
+              <option value="all">勤務先すべて</option>
+            </select>
+          </div>
+        </div>
+        <div class="shift-list" id="shiftList"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="shift-core.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
